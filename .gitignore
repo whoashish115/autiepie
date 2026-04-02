@@ -1,0 +1,44 @@
+# Build
+build/
+cmake-build-*/
+out/
+Debug/
+Release/
+MinSizeRel/
+RelWithDebInfo/
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Visual Studio/MSVC
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.tlog
+*.obj
+*.pdb
+*.idb
+*.ilk
+*.exe
+*.dll
+*.lib
+
+# Visual Studio
+.vs/
+ipch/
+
+# VS Code
+.vscode/*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
