@@ -1,0 +1,10 @@
+#pragma once
+
+enum class TokenType {
+    T_KLEENE_CLOSURE,
+    T_PIPE,
+    T_LITERAL,
+    T_EPSILON,
+    T_LEFT_PARENTHESES,
+    T_RIGHT_PARENTHESES
+};
