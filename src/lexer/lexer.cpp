@@ -8,7 +8,14 @@ std::vector<Token> Lexer::tokenize(const std::string& regex) {
     while (i + 1 < regex.size()) {
         char c = regex[i];
 
-        tokens.push_back(Token(TokenType::T_LITERAL, std::string(1, c)));
+        if (c == '*')
+            tokens.push_back(Token(TokenType::T_KLEENE_CLOSURE, "*"));
+
+        else if (c == '|')
+            tokens.push_back(Token(TokenType::T_PIPE, "|"));
+
+        else
+            tokens.push_back(Token(TokenType::T_LITERAL, std::string(1, c)));
 
         i++;
     }
