@@ -5,7 +5,7 @@ std::vector<Token> Lexer::tokenize(const std::string& regex) {
 
     size_t i = 0;
 
-    while (i + 1 < regex.size()) {
+    while (i < regex.size()) {
         char c = regex[i];
 
         if (c == '*')
