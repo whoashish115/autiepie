@@ -14,6 +14,12 @@ std::vector<Token> Lexer::tokenize(const std::string& regex) {
         else if (c == '|')
             tokens.push_back(Token(TokenType::T_PIPE, "|"));
 
+        else if (c == '(')
+            tokens.push_back(Token(TokenType::T_LEFT_PARENTHESES, "("));
+
+        else if (c == ')')
+            tokens.push_back(Token(TokenType::T_RIGHT_PARENTHESES, ")"));
+
         else
             tokens.push_back(Token(TokenType::T_LITERAL, std::string(1, c)));
 

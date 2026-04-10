@@ -2,7 +2,7 @@
 #include "lexer/lexer.h"
 
 int main() {
-    std::string pattern = "ab*c|d";
+    std::string pattern = "(ab)*c|d";
 
     auto tokens = Lexer::tokenize(pattern);
 
