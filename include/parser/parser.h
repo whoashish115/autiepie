@@ -15,6 +15,10 @@ private:
     static int                pos_;
     static int                len_;
 
+    static std::shared_ptr<ASTNode>  exp();
+    static std::shared_ptr<ASTNode>  term();
+    static std::shared_ptr<ASTNode>  factor();
+
     static TokenType peek();
     static void      eat();
 };

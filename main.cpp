@@ -1,14 +1,19 @@
 #include <iostream>
 #include "lexer/lexer.h"
+#include "parser/parser.h"
 
 int main() {
-    std::string pattern = "(ab)*c|d";
+    std::string pattern = "a";
 
-    auto tokens = Lexer::tokenize(pattern);
+    try {
+        auto tokens = Lexer::tokenize(pattern);
+        auto ast = Parser::parse(tokens);
 
-    std::cout << "pattern: " << pattern << std::endl;
-    for (const auto& t : tokens) {
-        std::cout << t.to_string() << std::endl;
+        std::cout << "pattern: " << pattern << std::endl;
+        std::cout << "root node: " << static_cast<int>(ast->node_type()) << std::endl;
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << std::endl;
+        return 1;
     }
 
     return 0;
