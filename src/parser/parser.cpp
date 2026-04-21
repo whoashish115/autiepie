@@ -1,5 +1,6 @@
 #include "../../include/parser/parser.h"
 #include "../../include/parser/node/literal_node.h"
+#include "../../include/parser/node/concat_node.h"
 #include <stdexcept>
 
 std::vector<Token> Parser::tokens_;
@@ -18,7 +19,25 @@ std::shared_ptr<ASTNode> Parser::exp() {
 }
 
 std::shared_ptr<ASTNode> Parser::term() {
-    return factor();
+    auto f  = factor();
+    auto st = sub_term();
+
+    if (!st) return f;
+    return std::make_shared<ConcatNode>(f, st);
+}
+
+std::shared_ptr<ASTNode> Parser::sub_term() {
+    if (pos_ >= len_) return nullptr;
+
+    if (peek() == TokenType::T_LITERAL) {
+        auto f  = factor();
+        auto st = sub_term();
+
+        if (!st) return f;
+        return std::make_shared<ConcatNode>(f, st);
+    }
+
+    return nullptr;
 }
 
 std::shared_ptr<ASTNode> Parser::factor() {
