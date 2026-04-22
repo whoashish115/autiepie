@@ -16,6 +16,7 @@ private:
     static int                len_;
 
     static std::shared_ptr<ASTNode>  exp();
+    static std::shared_ptr<ASTNode>  sub_exp();
     static std::shared_ptr<ASTNode>  term();
     static std::shared_ptr<ASTNode>  sub_term();
     static std::shared_ptr<ASTNode>  factor();

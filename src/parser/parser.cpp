@@ -1,6 +1,7 @@
 #include "../../include/parser/parser.h"
 #include "../../include/parser/node/literal_node.h"
 #include "../../include/parser/node/concat_node.h"
+#include "../../include/parser/node/pipe_node.h"
 #include <stdexcept>
 
 std::vector<Token> Parser::tokens_;
@@ -15,7 +16,23 @@ std::shared_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
 }
 
 std::shared_ptr<ASTNode> Parser::exp() {
-    return term();
+    auto t = term();
+
+    auto sub = sub_exp();
+    if (sub) {
+        return std::make_shared<PipeNode>(t, sub);
+    }
+
+    return t;
+}
+
+std::shared_ptr<ASTNode> Parser::sub_exp() {
+    if (peek() == TokenType::T_PIPE) {
+        eat();
+        return term();
+    }
+
+    return nullptr;
 }
 
 std::shared_ptr<ASTNode> Parser::term() {
