@@ -11,6 +11,6 @@ struct PipeNode : public ASTNode {
         : left(std::move(l)), right(std::move(r)) {}
 
     NodeType node_type() const override {
-        return NodeType::CONCAT;
+        return NodeType::PIPE;
     }
 };
