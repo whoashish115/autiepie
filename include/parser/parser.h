@@ -18,7 +18,13 @@ private:
     static std::shared_ptr<ASTNode>  exp();
     static std::shared_ptr<ASTNode>  sub_exp();
     static std::shared_ptr<ASTNode>  term();
-    static std::shared_ptr<ASTNode>  sub_term();
+
+    struct SubTermResult {
+        bool kleene_prefix = false;
+        std::shared_ptr<ASTNode> node;
+    };
+    static SubTermResult sub_term();
+
     static std::shared_ptr<ASTNode>  factor();
 
     static TokenType peek();

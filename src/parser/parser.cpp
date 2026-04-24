@@ -1,5 +1,6 @@
 #include "../../include/parser/parser.h"
 #include "../../include/parser/node/literal_node.h"
+#include "../../include/parser/node/kleene_node.h"
 #include "../../include/parser/node/concat_node.h"
 #include "../../include/parser/node/pipe_node.h"
 #include <stdexcept>
@@ -39,22 +40,70 @@ std::shared_ptr<ASTNode> Parser::term() {
     auto f  = factor();
     auto st = sub_term();
 
-    if (!st) return f;
-    return std::make_shared<ConcatNode>(f, st);
+    if (st.kleene_prefix) {
+        auto kf = std::make_shared<KleeneNode>(f);
+        if (st.node) {
+            return std::make_shared<ConcatNode>(kf, st.node);
+        }
+        return kf;
+    }
+
+    if (!st.node) return f;
+    return std::make_shared<ConcatNode>(f, st.node);
 }
 
-std::shared_ptr<ASTNode> Parser::sub_term() {
-    if (pos_ >= len_) return nullptr;
+Parser::SubTermResult Parser::sub_term() {
+    SubTermResult result;
+
+    if (pos_ >= len_) return result;
+    if (peek() == TokenType::T_PIPE) return result;
+
+    if (peek() == TokenType::T_KLEENE_CLOSURE) {
+        eat();
+        result.kleene_prefix = true;
+
+        if (pos_ >= len_ || peek() == TokenType::T_PIPE) {
+            return result;
+        }
+
+        auto f  = factor();
+        auto st = sub_term();
+
+        if (st.kleene_prefix) {
+            auto kf = std::make_shared<KleeneNode>(f);
+            if (st.node) {
+                result.node = std::make_shared<ConcatNode>(kf, st.node);
+            } else {
+                result.node = kf;
+            }
+        } else if (!st.node) {
+            result.node = f;
+        } else {
+            result.node = std::make_shared<ConcatNode>(f, st.node);
+        }
+        return result;
+    }
 
     if (peek() == TokenType::T_LITERAL) {
         auto f  = factor();
         auto st = sub_term();
 
-        if (!st) return f;
-        return std::make_shared<ConcatNode>(f, st);
+        if (st.kleene_prefix) {
+            auto kf = std::make_shared<KleeneNode>(f);
+            if (st.node) {
+                result.node = std::make_shared<ConcatNode>(kf, st.node);
+            } else {
+                result.node = kf;
+            }
+        } else if (!st.node) {
+            result.node = f;
+        } else {
+            result.node = std::make_shared<ConcatNode>(f, st.node);
+        }
+        return result;
     }
 
-    return nullptr;
+    return result;
 }
 
 std::shared_ptr<ASTNode> Parser::factor() {
