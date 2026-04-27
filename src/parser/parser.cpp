@@ -30,6 +30,8 @@ std::shared_ptr<ASTNode> Parser::exp() {
 std::shared_ptr<ASTNode> Parser::sub_exp() {
     if (pos_ >= len_) return nullptr;
 
+    if (peek() == TokenType::T_RIGHT_PARENTHESES) return nullptr;
+
     if (peek() == TokenType::T_PIPE) {
         eat();
 
@@ -64,12 +66,15 @@ Parser::SubTermResult Parser::sub_term() {
 
     if (pos_ >= len_) return result;
     if (peek() == TokenType::T_PIPE) return result;
+    if (peek() == TokenType::T_RIGHT_PARENTHESES) return result;
 
     if (peek() == TokenType::T_KLEENE_CLOSURE) {
         eat();
         result.kleene_prefix = true;
 
-        if (pos_ >= len_ || peek() == TokenType::T_PIPE) {
+        if (pos_ >= len_ ||
+            peek() == TokenType::T_PIPE ||
+            peek() == TokenType::T_RIGHT_PARENTHESES) {
             return result;
         }
 
@@ -91,7 +96,9 @@ Parser::SubTermResult Parser::sub_term() {
         return result;
     }
 
-    if (peek() == TokenType::T_LITERAL) {
+    if (peek() == TokenType::T_LITERAL ||
+        peek() == TokenType::T_LEFT_PARENTHESES) {
+
         auto f  = factor();
         auto st = sub_term();
 
@@ -122,6 +129,13 @@ std::shared_ptr<ASTNode> Parser::factor() {
         std::string val = tokens_[pos_].value;
         eat();
         return std::make_shared<LiteralNode>(val);
+    }
+
+    if (peek() == TokenType::T_LEFT_PARENTHESES) {
+        eat();
+        auto inner = exp();
+        eat();
+        return inner;
     }
 
     throw std::runtime_error("Parser: unexpected token " + tokens_[pos_].value);

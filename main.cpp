@@ -3,7 +3,7 @@
 #include "parser/parser.h"
 
 int main() {
-    std::string pattern = "a|b|c";
+    std::string pattern = "(ab)*c";
 
     try {
         auto tokens = Lexer::tokenize(pattern);
