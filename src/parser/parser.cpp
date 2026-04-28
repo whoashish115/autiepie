@@ -46,6 +46,13 @@ std::shared_ptr<ASTNode> Parser::sub_exp() {
 }
 
 std::shared_ptr<ASTNode> Parser::term() {
+    if (pos_ >= len_) {
+        throw std::runtime_error(
+            "Parser: unexpected end of expression near position " +
+            std::to_string(pos_)
+        );
+    }
+
     auto f  = factor();
     auto st = sub_term();
 
@@ -122,7 +129,9 @@ Parser::SubTermResult Parser::sub_term() {
 
 std::shared_ptr<ASTNode> Parser::factor() {
     if (pos_ >= len_) {
-        throw std::runtime_error("Parser: unexpected end of expression");
+        throw std::runtime_error(
+            "Parser: unexpected end near position " + std::to_string(pos_)
+        );
     }
 
     if (peek() == TokenType::T_LITERAL) {
@@ -138,7 +147,10 @@ std::shared_ptr<ASTNode> Parser::factor() {
         return inner;
     }
 
-    throw std::runtime_error("Parser: unexpected token " + tokens_[pos_].value);
+    throw std::runtime_error(
+        "Parser: unexpected token '" + tokens_[pos_].value +
+        "' at position " + std::to_string(pos_ + 1)
+    );
 }
 
 TokenType Parser::peek() {
