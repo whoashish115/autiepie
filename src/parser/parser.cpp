@@ -143,6 +143,9 @@ std::shared_ptr<ASTNode> Parser::factor() {
     if (peek() == TokenType::T_LEFT_PARENTHESES) {
         eat();
         auto inner = exp();
+        if (peek() != TokenType::T_RIGHT_PARENTHESES) {
+            throw std::runtime_error("Parser: missing closing ')'");
+        }
         eat();
         return inner;
     }
