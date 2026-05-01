@@ -4,7 +4,8 @@ enum class NodeType {
     LITERAL,
     KLEENE,
     CONCAT,
-    PIPE
+    PIPE,
+    EPSILON
 };
 
 struct ASTNode {
