@@ -3,6 +3,7 @@
 #include "../../include/parser/node/kleene_node.h"
 #include "../../include/parser/node/concat_node.h"
 #include "../../include/parser/node/pipe_node.h"
+#include "../../include/parser/node/epsilon_node.h"
 #include <stdexcept>
 
 std::vector<Token> Parser::tokens_;
@@ -10,6 +11,9 @@ int                Parser::pos_ = 0;
 int                Parser::len_ = 0;
 
 std::shared_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
+    if (tokens.empty()) {
+        return std::make_shared<EpsilonNode>();
+    }
     tokens_ = tokens;
     pos_ = 0;
     len_ = static_cast<int>(tokens.size());
