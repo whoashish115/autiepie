@@ -11,3 +11,9 @@ struct NFAState {
 
     NFAState(int sym) : symbol(sym) {}
 };
+
+struct NFAFragment {
+    NFAState* start;
+    std::vector<NFAState**> out;
+    NFAFragment(NFAState* s, std::vector<NFAState**> o) : start(s), out(o) {}
+};
