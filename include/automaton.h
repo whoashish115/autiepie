@@ -3,6 +3,7 @@
 #include <vector>
 #include <set>
 #include <string>
+#include "parser/node/ast_node.h"
 
 struct NFAState {
     int symbol;
@@ -16,4 +17,18 @@ struct NFAFragment {
     NFAState* start;
     std::vector<NFAState**> out;
     NFAFragment(NFAState* s, std::vector<NFAState**> o) : start(s), out(o) {}
+};
+
+class NFA {
+public:
+    NFA();
+    ~NFA();
+    void compile(const std::shared_ptr<ASTNode>& ast);
+    bool match(const std::string& text);
+
+private:
+    NFAState* start_;
+
+    void patch(const std::vector<NFAState**>& out_list, NFAState* target);
+    NFAFragment build_from_ast(const std::shared_ptr<ASTNode>& node);
 };
