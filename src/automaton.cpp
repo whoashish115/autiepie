@@ -1,4 +1,6 @@
 #include "../include/automaton.h"
+#include "../include/parser/node/literal_node.h"
+#include "../include/parser/node/epsilon_node.h"
 #include <stdexcept>
 
 NFA::NFA() : start_(nullptr) {}
@@ -10,13 +12,27 @@ void NFA::patch(const std::vector<NFAState**>& out_list, NFAState* target) {
 
 NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
     if (!node) throw std::runtime_error("NFA: nullptr node");
-    throw std::runtime_error("NFA: unknown node type");
+    switch (node->node_type()) {
+        case NodeType::EPSILON: {
+            NFAState* s = new NFAState(0);
+            return {s, {&s->next1}};
+        }
+        case NodeType::LITERAL: {
+            auto lit = std::static_pointer_cast<LiteralNode>(node);
+            NFAState* s = new NFAState(lit->literal[0]);
+            return {s, {&s->next1}};
+        }
+        default:
+            throw std::runtime_error("NFA: unknown node type");
+    }
 }
 
 void NFA::compile(const std::shared_ptr<ASTNode>& ast) {
     if (!ast) throw std::runtime_error("NFA: null AST");
     auto frag = build_from_ast(ast);
     start_ = frag.start;
+    NFAState* accept = new NFAState(0);
+    patch(frag.out, accept);
 }
 
 bool NFA::match(const std::string& text) {
