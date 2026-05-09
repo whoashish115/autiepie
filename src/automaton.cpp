@@ -1,5 +1,6 @@
 #include "../include/automaton.h"
 #include "../include/parser/node/literal_node.h"
+#include "../include/parser/node/concat_node.h"
 #include "../include/parser/node/epsilon_node.h"
 #include <stdexcept>
 
@@ -21,6 +22,13 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             auto lit = std::static_pointer_cast<LiteralNode>(node);
             NFAState* s = new NFAState(lit->literal[0]);
             return {s, {&s->next1}};
+        }
+        case NodeType::CONCAT: {
+            auto concat = std::static_pointer_cast<ConcatNode>(node);
+            auto left = build_from_ast(concat->left);
+            auto right = build_from_ast(concat->right);
+            patch(right.out, left.start);
+            return {left.start, right.out};
         }
         default:
             throw std::runtime_error("NFA: unknown node type");
