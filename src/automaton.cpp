@@ -1,6 +1,8 @@
 #include "../include/automaton.h"
 #include "../include/parser/node/literal_node.h"
+#include "../include/parser/node/kleene_node.h"
 #include "../include/parser/node/concat_node.h"
+#include "../include/parser/node/pipe_node.h"
 #include "../include/parser/node/epsilon_node.h"
 #include <stdexcept>
 
@@ -29,6 +31,18 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             auto right = build_from_ast(concat->right);
             patch(right.out, left.start);
             return {left.start, right.out};
+        }
+        case NodeType::PIPE: {
+            auto pipe = std::static_pointer_cast<PipeNode>(node);
+            auto left = build_from_ast(pipe->left);
+            auto right = build_from_ast(pipe->right);
+            NFAState* split = new NFAState(0);
+            split->next1 = left.start;
+            split->next2 = right.start;
+            NFAState* merge = new NFAState(0);
+            patch(left.out, merge);
+            patch(right.out, merge);
+            return {split, {&merge->next1}};
         }
         default:
             throw std::runtime_error("NFA: unknown node type");
