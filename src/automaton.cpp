@@ -44,6 +44,15 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             patch(right.out, merge);
             return {split, {&merge->next1}};
         }
+        case NodeType::KLEENE: {
+            auto kleene = std::static_pointer_cast<KleeneNode>(node);
+            auto inner = build_from_ast(kleene->child);
+            NFAState* split = new NFAState(0);
+            split->next1 = inner.start;
+            NFAState* merge = new NFAState(0);
+            patch(inner.out, split);
+            return {split, {&split->next2, &merge->next1}};
+        }
         default:
             throw std::runtime_error("NFA: unknown node type");
     }
