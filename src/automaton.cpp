@@ -13,6 +13,24 @@ void NFA::patch(const std::vector<NFAState**>& out_list, NFAState* target) {
     for (auto out : out_list) *out = target;
 }
 
+static void expand(std::set<NFAState*>& states) {
+    std::vector<NFAState*> statelist(states.begin(), states.end());
+    while (!statelist.empty()) {
+        NFAState* s = statelist.back();
+        statelist.pop_back();
+        if (s->symbol == 0) {
+            if (s->next1 && states.find(s->next1) == states.end()) {
+                states.insert(s->next1);
+                statelist.push_back(s->next1);
+            }
+            if (s->next2 && states.find(s->next2) == states.end()) {
+                states.insert(s->next2);
+                statelist.push_back(s->next2);
+            }
+        }
+    }
+}
+
 NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
     if (!node) throw std::runtime_error("NFA: nullptr node");
     switch (node->node_type()) {
