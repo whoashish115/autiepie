@@ -85,5 +85,19 @@ void NFA::compile(const std::shared_ptr<ASTNode>& ast) {
 }
 
 bool NFA::match(const std::string& text) {
-    return false;
+    if (!start_) return false;
+    std::set<NFAState*> current;
+    current.insert(start_);
+    expand(current);
+    for (size_t i = 0; i < text.size(); ++i) {
+        char c = text[i];
+        std::set<NFAState*> next;
+        for (NFAState* state : current) {
+            if (state->symbol == c && state->next1) next.insert(state->next1);
+        }
+        expand(next);
+        current = std::move(next);
+        if (current.empty()) return false;
+    }
+    return !current.empty();
 }
