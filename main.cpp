@@ -1,16 +1,19 @@
 #include <iostream>
-#include "lexer/lexer.h"
-#include "parser/parser.h"
+#include "regex.h"
 
 int main() {
-    std::string pattern = "(ab)*c";
+    std::cout << std::boolalpha;
 
     try {
-        auto tokens = Lexer::tokenize(pattern);
-        auto ast = Parser::parse(tokens);
+        Regex a("abc");
+        std::cout << "abc vs abc  -> " << a.match("abc") << std::endl;
+        std::cout << "abc vs ab   -> " << a.match("ab") << std::endl;
 
-        std::cout << "pattern: " << pattern << std::endl;
-        std::cout << "root node: " << static_cast<int>(ast->node_type()) << std::endl;
+        Regex b("a*");
+        std::cout << "a* vs aaa   -> " << b.match("aaa") << std::endl;
+
+        Regex c("cat|dog");
+        std::cout << "cat|dog vs dog -> " << c.match("dog") << std::endl;
     } catch (const std::exception& e) {
         std::cerr << e.what() << std::endl;
         return 1;
