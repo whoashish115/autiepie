@@ -47,7 +47,7 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             auto concat = std::static_pointer_cast<ConcatNode>(node);
             auto left = build_from_ast(concat->left);
             auto right = build_from_ast(concat->right);
-            patch(right.out, left.start);
+            patch(left.out, right.start);
             return {left.start, right.out};
         }
         case NodeType::PIPE: {
