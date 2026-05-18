@@ -99,5 +99,7 @@ bool NFA::match(const std::string& text) {
         current = std::move(next);
         if (current.empty()) return false;
     }
-    return !current.empty();
+    for (NFAState* state : current)
+        if (!state->next1 && !state->next2) return true;
+    return false;
 }
