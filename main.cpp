@@ -30,6 +30,20 @@ int main()
             {"ab", "ba", false, "ordered literal"},
             {"hello", "hello", true, "word literal"},
             {"hello", "hallo", false, "literal character mismatch"},
+            {"a*", "", true, "kleene zero occurrences"},
+            {"a*", "a", true, "kleene 1 occurrence"},
+            {"a*", "aa", true, "kleene 2 occurrences"},
+            {"a*", "aaa", true, "kleene many occurrences"},
+            {"a*", "b", false, "kleene wrong char"},
+            {"a*b", "b", true, "kleene then literal (zero)"},
+            {"a*b", "ab", true, "kleene then literal (1)"},
+            {"a*b", "aaab", true, "kleene then literal (many)"},
+            {"a*b", "aaa", false, "kleene then literal no final char"},
+            {"a*b*", "", true, "multi kleene (both zero)"},
+            {"a*b*", "a", true, "multi kleene (first only)"},
+            {"a*b*", "ab", true, "multi kleene (both)"},
+            {"a*b*", "aabb", true, "multi kleene (repeated)"},
+
         };
 
         int passed = 0;
