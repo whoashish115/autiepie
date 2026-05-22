@@ -44,6 +44,32 @@ int main()
             {"a*b*", "ab", true, "multi kleene (both)"},
             {"a*b*", "aabb", true, "multi kleene (repeated)"},
 
+            {"a|b", "a", true, "alternation first branch"},
+            {"a|b", "b", true, "alternation second branch"},
+            {"a|b", "c", false, "alternation no match"},
+            {"cat|dog", "cat", true, "alternation word first"},
+            {"cat|dog", "dog", true, "alternation word second"},
+            {"cat|dog", "bird", false, "alternation word no match"},
+            {"a|b|c", "a", true, "3-way alternation first"},
+            {"a|b|c", "b", true, "3-way alternation second"},
+            {"a|b|c", "c", true, "3-way alternation third"},
+            {"a|b|c", "d", false, "3-way alternation no match"},
+            {"cat|ca", "ca", true, "alternation shorter match"},
+            {"ca|cat", "cat", true, "alternation longer match"},
+            {"(a)", "a", true, "group single char"},
+            {"(ab)", "ab", true, "group literal"},
+            {"(a|b)", "a", true, "group alternation first"},
+            {"(a|b)", "b", true, "group alternation second"},
+            {"(ab)*", "", true, "group kleene zero"},
+            {"(ab)*", "ab", true, "group kleene 1"},
+            {"(ab)*", "abab", true, "group kleene multiple"},
+            {"(ab)*", "aba", false, "group kleene incomplete"},
+            {"(a|b)*", "abab", true, "group alternation kleene multiple"},
+            {"(a|b)*c", "abac", true, "group alternation multiple then literal"},
+            {"()", "", true, "empty group matches empty"},
+            {"()a", "a", true, "empty group then literal"},
+            {"a()", "a", true, "literal then empty group"},
+
         };
 
         int passed = 0;
