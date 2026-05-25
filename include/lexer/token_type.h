@@ -6,5 +6,6 @@ enum class TokenType {
     T_LITERAL,
     T_EPSILON,
     T_LEFT_PARENTHESES,
-    T_RIGHT_PARENTHESES
+    T_RIGHT_PARENTHESES,
+    T_PLUS
 };

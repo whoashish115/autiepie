@@ -11,6 +11,9 @@ std::vector<Token> Lexer::tokenize(const std::string& regex) {
         if (c == '*')
             tokens.push_back(Token(TokenType::T_KLEENE_CLOSURE, "*"));
 
+        else if (c == '+')
+            tokens.push_back(Token(TokenType::T_PLUS, "+"));
+
         else if (c == '|')
             tokens.push_back(Token(TokenType::T_PIPE, "|"));
 
