@@ -5,6 +5,7 @@ enum class NodeType {
     KLEENE,
     CONCAT,
     PIPE,
+    PLUS,
     EPSILON
 };
 

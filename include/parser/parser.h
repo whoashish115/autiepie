@@ -21,6 +21,7 @@ private:
 
     struct SubTermResult {
         bool kleene_prefix = false;
+        bool plus_prefix = false;
         std::shared_ptr<ASTNode> node;
     };
     static SubTermResult sub_term();
