@@ -70,6 +70,20 @@ int main()
             {"()a", "a", true, "empty group then literal"},
             {"a()", "a", true, "literal then empty group"},
 
+            {"a+", "a", true, "plus: 1 occurrence"},
+            {"a+", "aa", true, "plus: 2 occurrences"},
+            {"a+", "aaa", true, "plus: many occurrences"},
+            {"a+", "", false, "plus: zero occurrences (fails)"},
+            {"a+", "b", false, "plus: wrong char"},
+            {"a+b", "ab", true, "plus then literal (1)"},
+            {"a+b", "aaab", true, "plus then literal (many)"},
+            {"a+b", "b", false, "plus then literal (zero fails)"},
+            {"a+b+", "ab", true, "multi plus"},
+            {"a+b+", "aabb", true, "multi plus repeated"},
+            {"a+b+", "a", false, "multi plus missing second"},
+            {"(a|b)+", "a", true, "group alternation plus single"},
+            {"(a|b)+", "", false, "group alternation plus zero (fails)"},
+
         };
 
         int passed = 0;
