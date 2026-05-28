@@ -79,7 +79,7 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             loop->next1 = inner.start;
             NFAState* merge = new NFAState(0);
             patch(inner.out, loop);
-            return {loop, {&loop->next2, &merge->next1}};
+            return {inner.start, {&loop->next2, &merge->next1}};
         }
         default:
             throw std::runtime_error("NFA: unknown node type");
