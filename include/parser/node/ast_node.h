@@ -6,6 +6,7 @@ enum class NodeType {
     CONCAT,
     PIPE,
     PLUS,
+    QUESTION,
     EPSILON
 };
 
