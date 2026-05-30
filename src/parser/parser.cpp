@@ -2,6 +2,7 @@
 #include "../../include/parser/node/literal_node.h"
 #include "../../include/parser/node/kleene_node.h"
 #include "../../include/parser/node/plus_node.h"
+#include "../../include/parser/node/question_node.h"
 #include "../../include/parser/node/concat_node.h"
 #include "../../include/parser/node/pipe_node.h"
 #include "../../include/parser/node/epsilon_node.h"
@@ -77,6 +78,14 @@ std::shared_ptr<ASTNode> Parser::term() {
         return pf;
     }
 
+    if (st.ques_prefix) {
+        auto qf = std::make_shared<QuestionNode>(f);
+        if (st.node) {
+            return std::make_shared<ConcatNode>(qf, st.node);
+        }
+        return qf;
+    }
+
     if (!st.node) return f;
     return std::make_shared<ConcatNode>(f, st.node);
 }
@@ -115,6 +124,13 @@ Parser::SubTermResult Parser::sub_term() {
             } else {
                 result.node = pf;
             }
+        } else if (st.ques_prefix) {
+            auto qf = std::make_shared<QuestionNode>(f);
+            if (st.node) {
+                result.node = std::make_shared<ConcatNode>(qf, st.node);
+            } else {
+                result.node = qf;
+            }
         } else if (!st.node) {
             result.node = f;
         } else {
@@ -150,6 +166,55 @@ Parser::SubTermResult Parser::sub_term() {
             } else {
                 result.node = pf;
             }
+        } else if (st.ques_prefix) {
+            auto qf = std::make_shared<QuestionNode>(f);
+            if (st.node) {
+                result.node = std::make_shared<ConcatNode>(qf, st.node);
+            } else {
+                result.node = qf;
+            }
+        } else if (!st.node) {
+            result.node = f;
+        } else {
+            result.node = std::make_shared<ConcatNode>(f, st.node);
+        }
+        return result;
+    }
+
+    if (peek() == TokenType::T_QUESTION) {
+        eat();
+        result.ques_prefix = true;
+
+        if (pos_ >= len_ ||
+            peek() == TokenType::T_PIPE ||
+            peek() == TokenType::T_RIGHT_PARENTHESES) {
+            return result;
+        }
+
+        auto f  = factor();
+        auto st = sub_term();
+
+        if (st.kleene_prefix) {
+            auto kf = std::make_shared<KleeneNode>(f);
+            if (st.node) {
+                result.node = std::make_shared<ConcatNode>(kf, st.node);
+            } else {
+                result.node = kf;
+            }
+        } else if (st.plus_prefix) {
+            auto pf = std::make_shared<PlusNode>(f);
+            if (st.node) {
+                result.node = std::make_shared<ConcatNode>(pf, st.node);
+            } else {
+                result.node = pf;
+            }
+        } else if (st.ques_prefix) {
+            auto qf = std::make_shared<QuestionNode>(f);
+            if (st.node) {
+                result.node = std::make_shared<ConcatNode>(qf, st.node);
+            } else {
+                result.node = qf;
+            }
         } else if (!st.node) {
             result.node = f;
         } else {
@@ -177,6 +242,13 @@ Parser::SubTermResult Parser::sub_term() {
                 result.node = std::make_shared<ConcatNode>(pf, st.node);
             } else {
                 result.node = pf;
+            }
+        } else if (st.ques_prefix) {
+            auto qf = std::make_shared<QuestionNode>(f);
+            if (st.node) {
+                result.node = std::make_shared<ConcatNode>(qf, st.node);
+            } else {
+                result.node = qf;
             }
         } else if (!st.node) {
             result.node = f;
