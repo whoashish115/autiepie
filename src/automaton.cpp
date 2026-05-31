@@ -2,6 +2,7 @@
 #include "../include/parser/node/literal_node.h"
 #include "../include/parser/node/kleene_node.h"
 #include "../include/parser/node/plus_node.h"
+#include "../include/parser/node/question_node.h"
 #include "../include/parser/node/concat_node.h"
 #include "../include/parser/node/pipe_node.h"
 #include "../include/parser/node/epsilon_node.h"
@@ -80,6 +81,15 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             NFAState* merge = new NFAState(0);
             patch(inner.out, loop);
             return {inner.start, {&loop->next2, &merge->next1}};
+        }
+        case NodeType::QUESTION: {
+            auto q = std::static_pointer_cast<QuestionNode>(node);
+            auto inner = build_from_ast(q->child);
+            NFAState* split = new NFAState(0);
+            split->next1 = inner.start;
+            NFAState* merge = new NFAState(0);
+            patch(inner.out, split);
+            return {split, {&split->next2, &merge->next1}};
         }
         default:
             throw std::runtime_error("NFA: unknown node type");

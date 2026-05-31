@@ -84,6 +84,19 @@ int main()
             {"(a|b)+", "a", true, "group alternation plus single"},
             {"(a|b)+", "", false, "group alternation plus zero (fails)"},
 
+            {"a?", "", true, "question: zero occurrences"},
+            {"a?", "a", true, "question: 1 occurrence"},
+            {"a?", "aa", false, "question: 2 occurrences (fails)"},
+            {"a?b", "b", true, "question then literal (zero)"},
+            {"a?b", "ab", true, "question then literal (1)"},
+            {"a?b", "aab", false, "question then literal (2 fails)"},
+            {"colou?r", "color", true, "optional u in color"},
+            {"colou?r", "colour", true, "optional u in colour"},
+            {"colou?r", "colur", false, "Missing l"},
+            {"(a|b)?", "", true, "group alternation question zero"},
+            {"(a|b)?", "a", true, "group alternation question 1"},
+            {"(a|b)?", "ab", false, "group alternation question 2 (fails)"},
+
         };
 
         int passed = 0;
