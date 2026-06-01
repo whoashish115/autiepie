@@ -88,7 +88,7 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             NFAState* split = new NFAState(0);
             split->next1 = inner.start;
             NFAState* merge = new NFAState(0);
-            patch(inner.out, split);
+            patch(inner.out, merge);
             return {split, {&split->next2, &merge->next1}};
         }
         default:
