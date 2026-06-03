@@ -8,5 +8,6 @@ enum class TokenType {
     T_LEFT_PARENTHESES,
     T_RIGHT_PARENTHESES,
     T_PLUS,
-    T_QUESTION
+    T_QUESTION,
+    T_DOT
 };

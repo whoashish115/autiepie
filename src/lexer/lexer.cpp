@@ -17,6 +17,9 @@ std::vector<Token> Lexer::tokenize(const std::string& regex) {
         else if (c == '?')
             tokens.push_back(Token(TokenType::T_QUESTION, "?"));
 
+        else if (c == '.')
+            tokens.push_back(Token(TokenType::T_DOT, "."));
+
         else if (c == '|')
             tokens.push_back(Token(TokenType::T_PIPE, "|"));
 

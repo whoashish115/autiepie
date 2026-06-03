@@ -5,6 +5,7 @@
 #include "../../include/parser/node/question_node.h"
 #include "../../include/parser/node/concat_node.h"
 #include "../../include/parser/node/pipe_node.h"
+#include "../../include/parser/node/wildcard_node.h"
 #include "../../include/parser/node/epsilon_node.h"
 #include <stdexcept>
 
@@ -224,6 +225,7 @@ Parser::SubTermResult Parser::sub_term() {
     }
 
     if (peek() == TokenType::T_LITERAL ||
+        peek() == TokenType::T_DOT ||
         peek() == TokenType::T_LEFT_PARENTHESES) {
 
         auto f  = factor();
@@ -266,6 +268,11 @@ std::shared_ptr<ASTNode> Parser::factor() {
         throw std::runtime_error(
             "Parser: unexpected end near position " + std::to_string(pos_)
         );
+    }
+
+    if (peek() == TokenType::T_DOT) {
+        eat();
+        return std::make_shared<WildcardNode>();
     }
 
     if (peek() == TokenType::T_LITERAL) {

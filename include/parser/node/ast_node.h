@@ -7,6 +7,7 @@ enum class NodeType {
     PIPE,
     PLUS,
     QUESTION,
+    WILDCARD,
     EPSILON
 };
 
