@@ -97,6 +97,16 @@ int main()
             {"(a|b)?", "a", true, "group alternation question 1"},
             {"(a|b)?", "ab", false, "group alternation question 2 (fails)"},
 
+            {".", "a", true, "wildcard matches letter"},
+            {".", "5", true, "wildcard matches digit"},
+            {".", " ", true, "wildcard matches space"},
+            {"..", "ab", true, "2 wildcard"},
+            {"..", "a", false, "2 wildcard needs 2 chars"},
+            {"a.c", "abc", true, "wildcard between literals"},
+            {"a.c", "adc", true, "wildcard any char"},
+            {"a.c", "ac", false, "wildcard needs 1 char"},
+            {"a.*b", "axxxb", true, "wildcard with kleene"},
+
         };
 
         int passed = 0;

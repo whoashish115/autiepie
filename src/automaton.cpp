@@ -3,10 +3,14 @@
 #include "../include/parser/node/kleene_node.h"
 #include "../include/parser/node/plus_node.h"
 #include "../include/parser/node/question_node.h"
+#include "../include/parser/node/wildcard_node.h"
 #include "../include/parser/node/concat_node.h"
 #include "../include/parser/node/pipe_node.h"
 #include "../include/parser/node/epsilon_node.h"
 #include <stdexcept>
+#include <cctype>
+
+#define WILDCARD_SYMBOL -1
 
 NFA::NFA() : start_(nullptr) {}
 NFA::~NFA() {}
@@ -91,6 +95,10 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             patch(inner.out, merge);
             return {split, {&split->next2, &merge->next1}};
         }
+        case NodeType::WILDCARD: {
+            NFAState* s = new NFAState(WILDCARD_SYMBOL);
+            return {s, {&s->next1}};
+        }
         default:
             throw std::runtime_error("NFA: unknown node type");
     }
@@ -113,7 +121,11 @@ bool NFA::match(const std::string& text) {
         char c = text[i];
         std::set<NFAState*> next;
         for (NFAState* state : current) {
-            if (state->symbol == c && state->next1) next.insert(state->next1);
+            bool matched = false;
+            if (state->symbol == WILDCARD_SYMBOL)
+                matched = std::isalnum(static_cast<unsigned char>(c)) != 0;
+            else if (state->symbol == c) matched = true;
+            if (matched && state->next1) next.insert(state->next1);
         }
         expand(next);
         current = std::move(next);
