@@ -8,7 +8,6 @@
 #include "../include/parser/node/pipe_node.h"
 #include "../include/parser/node/epsilon_node.h"
 #include <stdexcept>
-#include <cctype>
 
 #define WILDCARD_SYMBOL -1
 
@@ -122,8 +121,7 @@ bool NFA::match(const std::string& text) {
         std::set<NFAState*> next;
         for (NFAState* state : current) {
             bool matched = false;
-            if (state->symbol == WILDCARD_SYMBOL)
-                matched = std::isalnum(static_cast<unsigned char>(c)) != 0;
+            if (state->symbol == WILDCARD_SYMBOL) matched = true;
             else if (state->symbol == c) matched = true;
             if (matched && state->next1) next.insert(state->next1);
         }
