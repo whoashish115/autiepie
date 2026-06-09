@@ -6,6 +6,7 @@
 #include "../../include/parser/node/concat_node.h"
 #include "../../include/parser/node/pipe_node.h"
 #include "../../include/parser/node/wildcard_node.h"
+#include "../../include/parser/node/charclass_node.h"
 #include "../../include/parser/node/epsilon_node.h"
 #include <stdexcept>
 
@@ -226,6 +227,7 @@ Parser::SubTermResult Parser::sub_term() {
 
     if (peek() == TokenType::T_LITERAL ||
         peek() == TokenType::T_DOT ||
+        peek() == TokenType::T_LEFT_BRACKET ||
         peek() == TokenType::T_LEFT_PARENTHESES) {
 
         auto f  = factor();
@@ -263,6 +265,33 @@ Parser::SubTermResult Parser::sub_term() {
     return result;
 }
 
+std::shared_ptr<CharClassNode> Parser::parse_char_class() {
+    if (peek() == TokenType::T_LEFT_BRACKET) {
+        eat();
+    } else {
+        throw std::runtime_error("Parser: expected '['");
+    }
+
+    auto charclass = std::make_shared<CharClassNode>();
+
+    while (pos_ < len_ && peek() != TokenType::T_RIGHT_BRACKET) {
+        if (peek() == TokenType::T_LITERAL) {
+            charclass->chars.insert(tokens_[pos_].value[0]);
+            eat();
+        }
+        else {
+            throw std::runtime_error("Parser: invalid character in class");
+        }
+    }
+
+    if (peek() != TokenType::T_RIGHT_BRACKET) {
+        throw std::runtime_error("Parser: unclosed character class");
+    }
+    eat();
+
+    return charclass;
+}
+
 std::shared_ptr<ASTNode> Parser::factor() {
     if (pos_ >= len_) {
         throw std::runtime_error(
@@ -273,6 +302,10 @@ std::shared_ptr<ASTNode> Parser::factor() {
     if (peek() == TokenType::T_DOT) {
         eat();
         return std::make_shared<WildcardNode>();
+    }
+
+    if (peek() == TokenType::T_LEFT_BRACKET) {
+        return parse_char_class();
     }
 
     if (peek() == TokenType::T_LITERAL) {

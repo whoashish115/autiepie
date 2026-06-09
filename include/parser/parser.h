@@ -2,6 +2,7 @@
 
 #include "../lexer/token.h"
 #include "node/ast_node.h"
+#include "node/charclass_node.h"
 #include <memory>
 #include <vector>
 #include <string>
@@ -28,6 +29,7 @@ private:
     static SubTermResult sub_term();
 
     static std::shared_ptr<ASTNode>  factor();
+    static std::shared_ptr<CharClassNode> parse_char_class();
 
     static TokenType peek();
     static void      eat();
