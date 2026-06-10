@@ -7,6 +7,7 @@
 
 struct NFAState {
     int symbol;
+    std::set<char> char_set;
     NFAState* next1 = nullptr;
     NFAState* next2 = nullptr;
 

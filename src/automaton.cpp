@@ -4,6 +4,7 @@
 #include "../include/parser/node/plus_node.h"
 #include "../include/parser/node/question_node.h"
 #include "../include/parser/node/wildcard_node.h"
+#include "../include/parser/node/charclass_node.h"
 #include "../include/parser/node/concat_node.h"
 #include "../include/parser/node/pipe_node.h"
 #include "../include/parser/node/epsilon_node.h"
@@ -98,6 +99,12 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             NFAState* s = new NFAState(WILDCARD_SYMBOL);
             return {s, {&s->next1}};
         }
+        case NodeType::CHARCLASS: {
+            auto cc = std::static_pointer_cast<CharClassNode>(node);
+            NFAState* s = new NFAState(0);
+            s->char_set = cc->chars;
+            return {s, {&s->next1}};
+        }
         default:
             throw std::runtime_error("NFA: unknown node type");
     }
@@ -122,6 +129,8 @@ bool NFA::match(const std::string& text) {
         for (NFAState* state : current) {
             bool matched = false;
             if (state->symbol == WILDCARD_SYMBOL) matched = true;
+            else if (!state->char_set.empty())
+                matched = (state->char_set.find(c) != state->char_set.end());
             else if (state->symbol == c) matched = true;
             if (matched && state->next1) next.insert(state->next1);
         }

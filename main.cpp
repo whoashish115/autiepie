@@ -107,6 +107,13 @@ int main()
             {"a.c", "ac", false, "wildcard needs 1 char"},
             {"a.*b", "axxxb", true, "wildcard with kleene"},
 
+            {"[a]", "a", true, "character single match"},
+            {"[a]", "b", false, "character single no-match"},
+            {"[abc]", "a", true, "character multi first"},
+            {"[abc]", "b", true, "character multi middle"},
+            {"[abc]", "c", true, "character multi last"},
+            {"[abc]", "d", false, "character multi no-match"},
+
         };
 
         int passed = 0;
