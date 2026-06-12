@@ -114,6 +114,22 @@ int main()
             {"[abc]", "c", true, "character multi last"},
             {"[abc]", "d", false, "character multi no-match"},
 
+            {"[a-z]", "a", true, "character range lowercase first"},
+            {"[a-z]", "m", true, "character range lowercase middle"},
+            {"[a-z]", "z", true, "character range lowercase last"},
+            {"[a-z]", "A", false, "character range case sensitive"},
+            {"[A-Z]", "A", true, "character range uppercase"},
+            {"[0-9]", "5", true, "character range digit"},
+            {"[0-9]", "a", false, "character range digit no-match"},
+            {"[a-zA-Z0-9]", "a", true, "both ranges lowercase"},
+            {"[a-zA-Z0-9]", "Z", true, "both ranges uppercase"},
+            {"[a-zA-Z0-9]", "5", true, "both ranges digit"},
+            {"[a-zA-Z0-9]+", "abc123XYZ", true, "range with plus"},
+            {"[a-z]+", "hello", true, "character range with plus"},
+            {"[a-z]+", "123", false, "character range with plus no-match"},
+            {"[a-z][0-9]", "a5", true, "2 classes concatenated"},
+            {"[a-z][0-9]", "5a", false, "2 classes wrong order"},
+
         };
 
         int passed = 0;

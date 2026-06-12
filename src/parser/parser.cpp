@@ -274,10 +274,29 @@ std::shared_ptr<CharClassNode> Parser::parse_char_class() {
 
     auto charclass = std::make_shared<CharClassNode>();
 
+    bool expect_range = false;
+    char range_start = 0;
+
     while (pos_ < len_ && peek() != TokenType::T_RIGHT_BRACKET) {
         if (peek() == TokenType::T_LITERAL) {
-            charclass->chars.insert(tokens_[pos_].value[0]);
+            char c = tokens_[pos_].value[0];
             eat();
+
+            if (expect_range) {
+                for (char ch = range_start; ch < c; ++ch)
+                    charclass->chars.insert(ch);
+                expect_range = false;
+            } else if (pos_ < len_ && peek() == TokenType::T_DASH) {
+                eat();
+                if (peek() == TokenType::T_LITERAL) {
+                    range_start = c;
+                    expect_range = true;
+                } else {
+                    throw std::runtime_error("Parser: invalid character range");
+                }
+            } else {
+                charclass->chars.insert(c);
+            }
         }
         else {
             throw std::runtime_error("Parser: invalid character in class");
