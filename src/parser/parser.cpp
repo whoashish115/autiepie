@@ -283,7 +283,7 @@ std::shared_ptr<CharClassNode> Parser::parse_char_class() {
             eat();
 
             if (expect_range) {
-                for (char ch = range_start; ch < c; ++ch)
+                for (char ch = range_start; ch <= c; ++ch)
                     charclass->chars.insert(ch);
                 expect_range = false;
             } else if (pos_ < len_ && peek() == TokenType::T_DASH) {
