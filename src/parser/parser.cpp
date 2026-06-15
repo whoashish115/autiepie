@@ -228,6 +228,7 @@ Parser::SubTermResult Parser::sub_term() {
     if (peek() == TokenType::T_LITERAL ||
         peek() == TokenType::T_DOT ||
         peek() == TokenType::T_LEFT_BRACKET ||
+        peek() == TokenType::T_CARET_BRACKET ||
         peek() == TokenType::T_LEFT_PARENTHESES) {
 
         auto f  = factor();
@@ -266,13 +267,18 @@ Parser::SubTermResult Parser::sub_term() {
 }
 
 std::shared_ptr<CharClassNode> Parser::parse_char_class() {
-    if (peek() == TokenType::T_LEFT_BRACKET) {
+    bool negated = false;
+
+    if (peek() == TokenType::T_CARET_BRACKET) {
+        eat();
+        negated = true;
+    } else if (peek() == TokenType::T_LEFT_BRACKET) {
         eat();
     } else {
-        throw std::runtime_error("Parser: expected '['");
+        throw std::runtime_error("Parser: expected '[' or '[^'");
     }
 
-    auto charclass = std::make_shared<CharClassNode>();
+    auto charclass = std::make_shared<CharClassNode>(negated);
 
     bool expect_range = false;
     char range_start = 0;
@@ -323,7 +329,7 @@ std::shared_ptr<ASTNode> Parser::factor() {
         return std::make_shared<WildcardNode>();
     }
 
-    if (peek() == TokenType::T_LEFT_BRACKET) {
+    if (peek() == TokenType::T_LEFT_BRACKET || peek() == TokenType::T_CARET_BRACKET) {
         return parse_char_class();
     }
 

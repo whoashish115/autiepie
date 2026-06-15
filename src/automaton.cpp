@@ -129,8 +129,12 @@ bool NFA::match(const std::string& text) {
         for (NFAState* state : current) {
             bool matched = false;
             if (state->symbol == WILDCARD_SYMBOL) matched = true;
-            else if (!state->char_set.empty())
-                matched = (state->char_set.find(c) != state->char_set.end());
+            else if (!state->char_set.empty()) {
+                if (state->is_negated_class)
+                    matched = (state->char_set.find(c) == state->char_set.end());
+                else
+                    matched = (state->char_set.find(c) != state->char_set.end());
+            }
             else if (state->symbol == c) matched = true;
             if (matched && state->next1) next.insert(state->next1);
         }

@@ -130,6 +130,14 @@ int main()
             {"[a-z][0-9]", "a5", true, "2 classes concatenated"},
             {"[a-z][0-9]", "5a", false, "2 classes wrong order"},
 
+            {"[^a]", "b", true, "negated class match"},
+            {"[^a]", "a", false, "negated class no-match"},
+            {"[^0-9]", "a", true, "negated range non-digit"},
+            {"[^0-9]", "5", false, "negated range digit no-match"},
+            {"[^a-z]", "A", true, "negated lowercase match"},
+            {"[^a-z]", "a", false, "negated lowercase no-match"},
+            {"[^0-9][0-9]", "a5", true, "Negated then normal"},
+
         };
 
         int passed = 0;

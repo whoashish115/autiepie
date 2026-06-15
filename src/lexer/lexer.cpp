@@ -23,8 +23,14 @@ std::vector<Token> Lexer::tokenize(const std::string& regex) {
         else if (c == '|')
             tokens.push_back(Token(TokenType::T_PIPE, "|"));
 
-        else if (c == '[')
-            tokens.push_back(Token(TokenType::T_LEFT_BRACKET, "["));
+        else if (c == '[') {
+            if (i + 1 < regex.size() && regex[i + 1] == '^') {
+                tokens.push_back(Token(TokenType::T_CARET_BRACKET, "[^"));
+                i++;
+            } else {
+                tokens.push_back(Token(TokenType::T_LEFT_BRACKET, "["));
+            }
+        }
 
         else if (c == ']')
             tokens.push_back(Token(TokenType::T_RIGHT_BRACKET, "]"));
