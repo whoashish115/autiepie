@@ -103,6 +103,7 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             auto cc = std::static_pointer_cast<CharClassNode>(node);
             NFAState* s = new NFAState(0);
             s->char_set = cc->chars;
+            s->is_negated_class = cc->negated;
             return {s, {&s->next1}};
         }
         default:
