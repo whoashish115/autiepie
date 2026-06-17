@@ -304,6 +304,14 @@ std::shared_ptr<CharClassNode> Parser::parse_char_class() {
                 charclass->chars.insert(c);
             }
         }
+        else if (peek() == TokenType::T_DASH) {
+            eat();
+            charclass->chars.insert('-');
+        }
+        else if (peek() == TokenType::T_DOT) {
+            eat();
+            charclass->chars.insert('.');
+        }
         else {
             throw std::runtime_error("Parser: invalid character in class");
         }

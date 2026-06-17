@@ -138,6 +138,11 @@ int main()
             {"[^a-z]", "a", false, "negated lowercase no-match"},
             {"[^0-9][0-9]", "a5", true, "Negated then normal"},
 
+            {"[-a]", "-", true, "hyphen at start of class"},
+            {"[a-]", "-", true, "hyphen at end of class"},
+            {"[a-z-]", "-", true, "hyphen after range"},
+            {"[--0]", "-", true, "hyphen range "},
+
         };
 
         int passed = 0;
