@@ -294,7 +294,10 @@ std::shared_ptr<CharClassNode> Parser::parse_char_class() {
                 expect_range = false;
             } else if (pos_ < len_ && peek() == TokenType::T_DASH) {
                 eat();
-                if (peek() == TokenType::T_LITERAL) {
+                if (peek() == TokenType::T_RIGHT_BRACKET || peek() == TokenType::T_DASH) {
+                    charclass->chars.insert('-');
+                    expect_range = false;
+                } else if (peek() == TokenType::T_LITERAL) {
                     range_start = c;
                     expect_range = true;
                 } else {
