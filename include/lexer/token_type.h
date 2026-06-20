@@ -13,5 +13,7 @@ enum class TokenType {
     T_LEFT_BRACKET,
     T_RIGHT_BRACKET,
     T_DASH,
+    T_CARET,
+    T_DOLLAR,
     T_CARET_BRACKET
 };

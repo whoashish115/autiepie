@@ -20,6 +20,12 @@ std::vector<Token> Lexer::tokenize(const std::string& regex) {
         else if (c == '.')
             tokens.push_back(Token(TokenType::T_DOT, "."));
 
+        else if (c == '^')
+            tokens.push_back(Token(TokenType::T_CARET, "^"));
+
+        else if (c == '$')
+            tokens.push_back(Token(TokenType::T_DOLLAR, "$"));
+
         else if (c == '|')
             tokens.push_back(Token(TokenType::T_PIPE, "|"));
 
