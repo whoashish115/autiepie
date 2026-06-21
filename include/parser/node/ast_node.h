@@ -9,6 +9,7 @@ enum class NodeType {
     QUESTION,
     WILDCARD,
     CHARCLASS,
+    ANCHOR,
     EPSILON
 };
 

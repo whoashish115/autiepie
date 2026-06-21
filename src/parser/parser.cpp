@@ -7,6 +7,7 @@
 #include "../../include/parser/node/pipe_node.h"
 #include "../../include/parser/node/wildcard_node.h"
 #include "../../include/parser/node/charclass_node.h"
+#include "../../include/parser/node/anchor_node.h"
 #include "../../include/parser/node/epsilon_node.h"
 #include <stdexcept>
 
@@ -229,6 +230,8 @@ Parser::SubTermResult Parser::sub_term() {
         peek() == TokenType::T_DOT ||
         peek() == TokenType::T_LEFT_BRACKET ||
         peek() == TokenType::T_CARET_BRACKET ||
+        peek() == TokenType::T_CARET ||
+        peek() == TokenType::T_DOLLAR ||
         peek() == TokenType::T_LEFT_PARENTHESES) {
 
         auto f  = factor();
@@ -333,6 +336,16 @@ std::shared_ptr<ASTNode> Parser::factor() {
         throw std::runtime_error(
             "Parser: unexpected end near position " + std::to_string(pos_)
         );
+    }
+
+    if (peek() == TokenType::T_CARET) {
+        eat();
+        return std::make_shared<AnchorNode>(AnchorType::START);
+    }
+
+    if (peek() == TokenType::T_DOLLAR) {
+        eat();
+        return std::make_shared<AnchorNode>(AnchorType::END);
     }
 
     if (peek() == TokenType::T_DOT) {
