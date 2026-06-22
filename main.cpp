@@ -143,6 +143,24 @@ int main()
             {"[a-z-]", "-", true, "hyphen after range"},
             {"[--0]", "-", true, "hyphen range "},
 
+            {"^a", "a", true, "anchor start single match"},
+            {"^a", "ba", false, "anchor start no-match if not first"},
+            {"^hello", "hello", true, "anchor start word"},
+            {"^hello", "say hello", false, "anchor start word not at beginning"},
+            {"a$", "a", true, "anchor end single match"},
+            {"a$", "ab", false, "anchor end no-match if not last"},
+            {"world$", "world", true, "anchor end word"},
+            {"world$", "world peace", false, "anchor end word not at ending"},
+            {"^a$", "a", true, "both anchors single char"},
+            {"^a$", "ab", false, "both anchors start ok but not end"},
+            {"^a$", "ba", false, "both anchors end ok but not start"},
+            {"^$", "", true, "empty string with both anchors"},
+            {"^hello$", "hello", true, "both anchors complete match"},
+            {"^.$", "x", true, "wildcard between anchors"},
+            {"^.$", "ab", false, "wildcard between anchors length >1"},
+            {"^[a-z]+$", "hello", true, "andhor character"},
+            {"^[a-z]+$", "hello123", false, "andhor character with numbers"},
+
         };
 
         int passed = 0;

@@ -9,6 +9,8 @@ struct NFAState {
     int symbol;
     std::set<char> char_set;
     bool is_negated_class = false;
+    bool is_start_anchor = false;
+    bool is_end_anchor = false;
     NFAState* next1 = nullptr;
     NFAState* next2 = nullptr;
 

@@ -5,6 +5,7 @@
 #include "../include/parser/node/question_node.h"
 #include "../include/parser/node/wildcard_node.h"
 #include "../include/parser/node/charclass_node.h"
+#include "../include/parser/node/anchor_node.h"
 #include "../include/parser/node/concat_node.h"
 #include "../include/parser/node/pipe_node.h"
 #include "../include/parser/node/epsilon_node.h"
@@ -24,7 +25,7 @@ static void expand(std::set<NFAState*>& states) {
     while (!statelist.empty()) {
         NFAState* s = statelist.back();
         statelist.pop_back();
-        if (s->symbol == 0) {
+        if (s->symbol == 0 && !s->is_start_anchor && !s->is_end_anchor) {
             if (s->next1 && states.find(s->next1) == states.end()) {
                 states.insert(s->next1);
                 statelist.push_back(s->next1);
@@ -106,6 +107,15 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             s->is_negated_class = cc->negated;
             return {s, {&s->next1}};
         }
+        case NodeType::ANCHOR: {
+            auto anchor = std::static_pointer_cast<AnchorNode>(node);
+            NFAState* s = new NFAState(0);
+            if (anchor->anchor_type == AnchorType::START)
+                s->is_start_anchor = true;
+            else
+                s->is_end_anchor = true;
+            return {s, {&s->next1}};
+        }
         default:
             throw std::runtime_error("NFA: unknown node type");
     }
@@ -128,6 +138,7 @@ bool NFA::match(const std::string& text) {
         char c = text[i];
         std::set<NFAState*> next;
         for (NFAState* state : current) {
+            if (state->is_end_anchor) continue;
             bool matched = false;
             if (state->symbol == WILDCARD_SYMBOL) matched = true;
             else if (!state->char_set.empty()) {
