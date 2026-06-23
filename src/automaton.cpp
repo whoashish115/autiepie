@@ -20,7 +20,7 @@ void NFA::patch(const std::vector<NFAState**>& out_list, NFAState* target) {
     for (auto out : out_list) *out = target;
 }
 
-static void expand(std::set<NFAState*>& states) {
+static void expand(std::set<NFAState*>& states, bool at_start, bool at_end) {
     std::vector<NFAState*> statelist(states.begin(), states.end());
     while (!statelist.empty()) {
         NFAState* s = statelist.back();
@@ -34,6 +34,14 @@ static void expand(std::set<NFAState*>& states) {
                 states.insert(s->next2);
                 statelist.push_back(s->next2);
             }
+        }
+        if (at_start && s->is_start_anchor && s->next1 && states.find(s->next1) == states.end()) {
+            states.insert(s->next1);
+            statelist.push_back(s->next1);
+        }
+        if (at_end && s->is_end_anchor && s->next1 && states.find(s->next1) == states.end()) {
+            states.insert(s->next1);
+            statelist.push_back(s->next1);
         }
     }
 }
@@ -133,7 +141,7 @@ bool NFA::match(const std::string& text) {
     if (!start_) return false;
     std::set<NFAState*> current;
     current.insert(start_);
-    expand(current);
+    expand(current, true, false);
     for (size_t i = 0; i < text.size(); ++i) {
         char c = text[i];
         std::set<NFAState*> next;
@@ -150,7 +158,7 @@ bool NFA::match(const std::string& text) {
             else if (state->symbol == c) matched = true;
             if (matched && state->next1) next.insert(state->next1);
         }
-        expand(next);
+        expand(next, false, false);
         current = std::move(next);
         if (current.empty()) return false;
     }
