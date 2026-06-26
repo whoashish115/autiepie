@@ -50,8 +50,19 @@ std::vector<Token> Lexer::tokenize(const std::string& regex) {
         else if (c == ')')
             tokens.push_back(Token(TokenType::T_RIGHT_PARENTHESES, ")"));
 
-        else
-            tokens.push_back(Token(TokenType::T_LITERAL, std::string(1, c)));
+        else if (c == '`') {
+            i++;
+
+            tokens.push_back(
+                Token(TokenType::T_LITERAL, std::string(1, regex[i]))
+            );
+        }
+
+        else {
+            tokens.push_back(
+                Token(TokenType::T_LITERAL, std::string(1, c))
+            );
+        }
 
         i++;
     }

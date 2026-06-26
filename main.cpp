@@ -161,6 +161,15 @@ int main()
             {"^[a-z]+$", "hello", true, "andhor character"},
             {"^[a-z]+$", "hello123", false, "andhor character with numbers"},
 
+            {"`*", "*", true, "escape asterisk"},
+            {"`*", "aaa", false, "escape asterisk no-match"},
+            {"`|", "|", true, "escape pipe"},
+            {"`.b", ".b", true, "escape dot"},
+            {"`(", "(", true, "escape paren"},
+            {"`[a`]", "[a]", true, "escape bracket chars"},
+            {"``", "`", true, "escape backtick"},
+            {"`*`*", "**", true, "2 escape asterisks"},
+
         };
 
         int passed = 0;
