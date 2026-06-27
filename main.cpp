@@ -170,6 +170,8 @@ int main()
             {"``", "`", true, "escape backtick"},
             {"`*`*", "**", true, "2 escape asterisks"},
 
+            {"a\b", "a\b", true, "backslash treated as literal"},
+
         };
 
         int passed = 0;

@@ -1,7 +1,9 @@
 #include "../../include/lexer/lexer.h"
+#include <stdexcept>
 
 std::vector<Token> Lexer::tokenize(const std::string& regex) {
     std::vector<Token> tokens;
+    const std::string escapable = "*|`()+?.[]^$-,";
 
     size_t i = 0;
 
@@ -52,6 +54,14 @@ std::vector<Token> Lexer::tokenize(const std::string& regex) {
 
         else if (c == '`') {
             i++;
+
+            if (i >= regex.size())
+                throw std::runtime_error("Unexpected escape '`'");
+
+            if (escapable.find(regex[i]) == std::string::npos)
+                throw std::runtime_error(
+                    std::string("Cannot escape: `") + regex[i]
+                );
 
             tokens.push_back(
                 Token(TokenType::T_LITERAL, std::string(1, regex[i]))
