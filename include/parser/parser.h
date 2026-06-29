@@ -15,6 +15,7 @@ private:
     static std::vector<Token> tokens_;
     static int                pos_;
     static int                len_;
+    static int                capture_group_id_;
 
     static std::shared_ptr<ASTNode>  exp();
     static std::shared_ptr<ASTNode>  sub_exp();

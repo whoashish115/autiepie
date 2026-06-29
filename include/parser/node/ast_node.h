@@ -10,6 +10,7 @@ enum class NodeType {
     WILDCARD,
     CHARCLASS,
     ANCHOR,
+    CAPTURE_GROUP,
     EPSILON
 };
 

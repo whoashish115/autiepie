@@ -8,12 +8,14 @@
 #include "../../include/parser/node/wildcard_node.h"
 #include "../../include/parser/node/charclass_node.h"
 #include "../../include/parser/node/anchor_node.h"
+#include "../../include/parser/node/capture_group_node.h"
 #include "../../include/parser/node/epsilon_node.h"
 #include <stdexcept>
 
 std::vector<Token> Parser::tokens_;
 int                Parser::pos_ = 0;
 int                Parser::len_ = 0;
+int                Parser::capture_group_id_ = 0;
 
 std::shared_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
     if (tokens.empty()) {
@@ -22,6 +24,7 @@ std::shared_ptr<ASTNode> Parser::parse(const std::vector<Token>& tokens) {
     tokens_ = tokens;
     pos_ = 0;
     len_ = static_cast<int>(tokens.size());
+    capture_group_id_ = 0;
     return exp();
 }
 
@@ -370,11 +373,12 @@ std::shared_ptr<ASTNode> Parser::factor() {
             return std::make_shared<EpsilonNode>();
         }
         auto inner = exp();
+        int group_id = ++capture_group_id_;
         if (peek() != TokenType::T_RIGHT_PARENTHESES) {
             throw std::runtime_error("Parser: missing closing ')'");
         }
         eat();
-        return inner;
+        return std::make_shared<CaptureGroupNode>(inner, group_id);
     }
 
     throw std::runtime_error(

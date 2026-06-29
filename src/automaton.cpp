@@ -6,6 +6,7 @@
 #include "../include/parser/node/wildcard_node.h"
 #include "../include/parser/node/charclass_node.h"
 #include "../include/parser/node/anchor_node.h"
+#include "../include/parser/node/capture_group_node.h"
 #include "../include/parser/node/concat_node.h"
 #include "../include/parser/node/pipe_node.h"
 #include "../include/parser/node/epsilon_node.h"
@@ -123,6 +124,10 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             else
                 s->is_end_anchor = true;
             return {s, {&s->next1}};
+        }
+        case NodeType::CAPTURE_GROUP: {
+            auto cap = std::static_pointer_cast<CaptureGroupNode>(node);
+            return build_from_ast(cap->child);
         }
         default:
             throw std::runtime_error("NFA: unknown node type");
