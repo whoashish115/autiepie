@@ -172,6 +172,30 @@ int main()
 
             {"a\b", "a\b", true, "backslash treated as literal"},
 
+            {"a*b*", "aaabbb", true, "multiple quantifiers both present"},
+            {"(a*b)*", "ababab", true, "group with combined pattern"},
+            {"[a-z]*[0-9]*", "", true, "optional combinations"},
+            {"[a-z]*[0-9]*", "abc123", true, "letters then numbers"},
+            {"(cat|dog)|bird", "cat", true, "nested alternation first"},
+            {"(cat|dog)|bird", "bird", true, "nested alternation second"},
+            {"(a*)*", "", true, "nested kleene zero"},
+            {"(a*)*", "aaa", true, "nested kleene multiple"},
+            {"(a+)+", "aaa", true, "nested plus"},
+            {"(a?)?", "", true, "nested question zero"},
+            {"(a?)?", "a", true, "nested question 1"},
+            {"(a|b)+c", "aac", true, "alternation group plus then literal"},
+            {"(a|b)+c", "bc", true, "alternation group plus then literal (single)"},
+            {"(a|b)+c", "c", false, "alternation group plus then literal missing"},
+            {"(ab|cd)*", "abcdab", true, "alternation inside kleene"},
+            {"((a))", "a", true, "double nested group"},
+            {"((a|b)|c)", "b", true, "nested alternation"},
+            {"(ab|cd)+(ef|gh)*", "abcdefgh", true, "alternation groups both present"},
+            {"(ab|cd)+(ef|gh)*", "cdab", true, "only first group repeated"},
+            {"(ab|cd)+(ef|gh)*", "efgh", false, "only second group"},
+            {"", "", true, "empty pattern empty string"},
+            {"a", "", false, "non-empty pattern empty string"},
+            {"", "a", false, "empty pattern non-empty string"},
+
         };
 
         int passed = 0;
