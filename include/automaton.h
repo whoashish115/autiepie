@@ -11,6 +11,9 @@ struct NFAState {
     bool is_negated_class = false;
     bool is_start_anchor = false;
     bool is_end_anchor = false;
+    int capture_id = -1;
+    bool is_capture_start = false;
+    bool is_capture_end = false;
     NFAState* next1 = nullptr;
     NFAState* next2 = nullptr;
 

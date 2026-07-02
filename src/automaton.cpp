@@ -127,7 +127,16 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
         }
         case NodeType::CAPTURE_GROUP: {
             auto cap = std::static_pointer_cast<CaptureGroupNode>(node);
-            return build_from_ast(cap->child);
+            auto inner = build_from_ast(cap->child);
+            NFAState* start_marker = new NFAState(0);
+            start_marker->capture_id = cap->group_id;
+            start_marker->is_capture_start = true;
+            start_marker->next1 = inner.start;
+            NFAState* end_marker = new NFAState(0);
+            end_marker->capture_id = cap->group_id;
+            end_marker->is_capture_end = true;
+            patch(inner.out, end_marker);
+            return {start_marker, {&end_marker->next1}};
         }
         default:
             throw std::runtime_error("NFA: unknown node type");
