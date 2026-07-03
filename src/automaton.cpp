@@ -181,3 +181,31 @@ bool NFA::match(const std::string& text) {
         if (!state->next1 && !state->next2) return true;
     return false;
 }
+
+bool NFA::search(const std::string& text) {
+    if (!start_) return false;
+    std::set<NFAState*> current;
+    current.insert(start_);
+    expand(current, true, false);
+    for (size_t i = 0; i < text.size(); ++i) {
+        char c = text[i];
+        std::set<NFAState*> next;
+        for (NFAState* state : current) {
+            if (state->is_end_anchor) continue;
+            bool matched = false;
+            if (state->symbol == WILDCARD_SYMBOL) matched = true;
+            else if (!state->char_set.empty()) {
+                if (state->is_negated_class)
+                    matched = (state->char_set.find(c) == state->char_set.end());
+                else
+                    matched = (state->char_set.find(c) != state->char_set.end());
+            } else if (state->symbol == c) matched = true;
+            if (matched && state->next1) next.insert(state->next1);
+        }
+        expand(next, false, false);
+        current = std::move(next);
+        for (NFAState* s : current)
+            if (!s->next1 && !s->next2) return true;
+    }
+    return false;
+}

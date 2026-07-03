@@ -32,6 +32,7 @@ public:
     ~NFA();
     void compile(const std::shared_ptr<ASTNode>& ast);
     bool match(const std::string& text);
+    bool search(const std::string& text);
 
 private:
     NFAState* start_;
