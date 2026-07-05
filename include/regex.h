@@ -8,6 +8,7 @@ public:
     explicit Regex(const std::string& pattern);
 
     bool match(const std::string& text);
+    bool search(const std::string& text);
 
 private:
     std::string pattern_;

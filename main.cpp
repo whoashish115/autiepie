@@ -243,6 +243,53 @@ int main()
             }
         }
 
+        std::cout << "\n"
+                  << std::string(120, '=') << std::endl;
+        std::cout << "SEARCH TESTS" << std::endl;
+        std::cout << std::string(120, '=') << std::endl;
+        std::vector<TestCase> search_tests = {
+            {"ab", "xyzabdef", true, "find pattern at middle"},
+            {"ab", "abxyz", true, "find pattern at start"},
+            {"ab", "xyzab", true, "find pattern at end"},
+            {"ab", "xyz", false, "pattern not found"},
+            {"[0-9]", "abc123def", true, "find digit in string"},
+            {"[a-z]+", "THE quick BROWN", true, "find lowercase word"},
+            {"^abc", "abc123", true, "anchor at substring start works for search"},
+            {"[0-9]$", "abc123", true, "anchor at substring end works for search"},
+        };
+
+        for (const auto &test : search_tests)
+        {
+            try
+            {
+                Regex regex(test.pattern);
+                bool result = regex.search(test.text);
+
+                bool pass = result == test.expected;
+                if (pass)
+                    passed++;
+                else
+                    failed++;
+
+                std::cout << std::left << std::setw(25) << test.pattern
+                          << std::setw(25) << ("\"" + test.text + "\"")
+                          << std::setw(10) << (test.expected ? "true" : "false")
+                          << std::setw(10) << (result ? "true" : "false")
+                          << std::setw(8) << (pass ? "PASS" : "FAIL")
+                          << test.description << std::endl;
+            }
+            catch (const std::exception &e)
+            {
+                failed++;
+                std::cout << std::left << std::setw(25) << test.pattern
+                          << std::setw(25) << ("\"" + test.text + "\"")
+                          << std::setw(10) << (test.expected ? "true" : "false")
+                          << std::setw(10) << "ERROR"
+                          << std::setw(10) << "FAIL"
+                          << "Exception: " << e.what() << std::endl;
+            }
+        }
+
         std::cout << std::string(120, '=') << std::endl;
         std::cout << "\nTEST CASES SUMMARY\n"
                   << "Total: " << (passed + failed) << " | "
