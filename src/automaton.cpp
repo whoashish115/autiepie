@@ -207,5 +207,8 @@ bool NFA::search(const std::string& text) {
         for (NFAState* s : current)
             if (!s->next1 && !s->next2) return true;
     }
+    expand(current, false, true);
+    for (NFAState* s : current)
+        if (!s->next1 && !s->next2) return true;
     return false;
 }

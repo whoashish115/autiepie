@@ -22,7 +22,7 @@ bool Regex::match(const std::string& text) {
 
 bool Regex::search(const std::string& text) {
     if (!nfa_) throw std::runtime_error("Regex not compiled");
-    for (size_t i = 0; i < text.length(); ++i) {
+    for (size_t i = 0; i <= text.length(); ++i) {
         if (nfa_->search(text.substr(i))) return true;
     }
     return false;
