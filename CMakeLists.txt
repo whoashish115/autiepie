@@ -13,3 +13,4 @@ add_executable(autiepie main.cpp)
 target_link_libraries(autiepie PRIVATE autiepie_lib)
 
 add_executable(autiepie_tests tests/test.cpp)
+target_link_libraries(autiepie_tests PRIVATE autiepie_lib)
