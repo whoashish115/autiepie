@@ -1,5 +1,5 @@
 #include <iostream>
-#include "../include/regex.h"
+#include "regex.h"
 
 int main() {
     std::cout << std::boolalpha;

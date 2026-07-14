@@ -1,4 +1,4 @@
-#include "../../include/lexer/lexer.h"
+#include "lexer/lexer.h"
 #include <stdexcept>
 
 std::vector<Token> Lexer::tokenize(const std::string& regex) {

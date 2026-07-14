@@ -1,7 +1,7 @@
-#include "../include/regex.h"
-#include "../include/lexer/lexer.h"
-#include "../include/parser/parser.h"
-#include "../include/automaton.h"
+#include "regex.h"
+#include "lexer/lexer.h"
+#include "parser/parser.h"
+#include "automaton.h"
 #include <stdexcept>
 
 Regex::Regex(const std::string& pattern) : pattern_(pattern) {
