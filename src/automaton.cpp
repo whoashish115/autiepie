@@ -15,7 +15,15 @@
 #define WILDCARD_SYMBOL -1
 
 NFA::NFA() : start_(nullptr) {}
-NFA::~NFA() {}
+NFA::~NFA() {
+    for (NFAState* st : states_) delete st;
+}
+
+NFAState* NFA::make_state(int symbol) {
+    NFAState* s = new NFAState(symbol);
+    states_.push_back(s);
+    return s;
+}
 
 void NFA::patch(const std::vector<NFAState**>& out_list, NFAState* target) {
     for (auto out : out_list) *out = target;
@@ -51,12 +59,12 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
     if (!node) throw std::runtime_error("NFA: nullptr node");
     switch (node->node_type()) {
         case NodeType::EPSILON: {
-            NFAState* s = new NFAState(0);
+            NFAState* s = make_state(0);
             return {s, {&s->next1}};
         }
         case NodeType::LITERAL: {
             auto lit = std::static_pointer_cast<LiteralNode>(node);
-            NFAState* s = new NFAState(lit->literal[0]);
+            NFAState* s = make_state(lit->literal[0]);
             return {s, {&s->next1}};
         }
         case NodeType::CONCAT: {
@@ -70,10 +78,10 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
             auto pipe = std::static_pointer_cast<PipeNode>(node);
             auto left = build_from_ast(pipe->left);
             auto right = build_from_ast(pipe->right);
-            NFAState* split = new NFAState(0);
+            NFAState* split = make_state(0);
             split->next1 = left.start;
             split->next2 = right.start;
-            NFAState* merge = new NFAState(0);
+            NFAState* merge = make_state(0);
             patch(left.out, merge);
             patch(right.out, merge);
             return {split, {&merge->next1}};
@@ -81,44 +89,44 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
         case NodeType::KLEENE: {
             auto kleene = std::static_pointer_cast<KleeneNode>(node);
             auto inner = build_from_ast(kleene->child);
-            NFAState* split = new NFAState(0);
+            NFAState* split = make_state(0);
             split->next1 = inner.start;
-            NFAState* merge = new NFAState(0);
+            NFAState* merge = make_state(0);
             patch(inner.out, split);
             return {split, {&split->next2, &merge->next1}};
         }
         case NodeType::PLUS: {
             auto plus = std::static_pointer_cast<PlusNode>(node);
             auto inner = build_from_ast(plus->child);
-            NFAState* loop = new NFAState(0);
+            NFAState* loop = make_state(0);
             loop->next1 = inner.start;
-            NFAState* merge = new NFAState(0);
+            NFAState* merge = make_state(0);
             patch(inner.out, loop);
             return {inner.start, {&loop->next2, &merge->next1}};
         }
         case NodeType::QUESTION: {
             auto q = std::static_pointer_cast<QuestionNode>(node);
             auto inner = build_from_ast(q->child);
-            NFAState* split = new NFAState(0);
+            NFAState* split = make_state(0);
             split->next1 = inner.start;
-            NFAState* merge = new NFAState(0);
+            NFAState* merge = make_state(0);
             patch(inner.out, merge);
             return {split, {&split->next2, &merge->next1}};
         }
         case NodeType::WILDCARD: {
-            NFAState* s = new NFAState(WILDCARD_SYMBOL);
+            NFAState* s = make_state(WILDCARD_SYMBOL);
             return {s, {&s->next1}};
         }
         case NodeType::CHARCLASS: {
             auto cc = std::static_pointer_cast<CharClassNode>(node);
-            NFAState* s = new NFAState(0);
+            NFAState* s = make_state(0);
             s->char_set = cc->chars;
             s->is_negated_class = cc->negated;
             return {s, {&s->next1}};
         }
         case NodeType::ANCHOR: {
             auto anchor = std::static_pointer_cast<AnchorNode>(node);
-            NFAState* s = new NFAState(0);
+            NFAState* s = make_state(0);
             if (anchor->anchor_type == AnchorType::START)
                 s->is_start_anchor = true;
             else
@@ -128,11 +136,11 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
         case NodeType::CAPTURE_GROUP: {
             auto cap = std::static_pointer_cast<CaptureGroupNode>(node);
             auto inner = build_from_ast(cap->child);
-            NFAState* start_marker = new NFAState(0);
+            NFAState* start_marker = make_state(0);
             start_marker->capture_id = cap->group_id;
             start_marker->is_capture_start = true;
             start_marker->next1 = inner.start;
-            NFAState* end_marker = new NFAState(0);
+            NFAState* end_marker = make_state(0);
             end_marker->capture_id = cap->group_id;
             end_marker->is_capture_end = true;
             patch(inner.out, end_marker);
@@ -147,7 +155,7 @@ void NFA::compile(const std::shared_ptr<ASTNode>& ast) {
     if (!ast) throw std::runtime_error("NFA: null AST");
     auto frag = build_from_ast(ast);
     start_ = frag.start;
-    NFAState* accept = new NFAState(0);
+    NFAState* accept = make_state(0);
     patch(frag.out, accept);
 }
 

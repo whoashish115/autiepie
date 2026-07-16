@@ -36,7 +36,9 @@ public:
 
 private:
     NFAState* start_;
+    std::vector<NFAState*> states_;
 
+    NFAState* make_state(int symbol);
     void patch(const std::vector<NFAState**>& out_list, NFAState* target);
     NFAFragment build_from_ast(const std::shared_ptr<ASTNode>& node);
 };
