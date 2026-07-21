@@ -196,6 +196,18 @@ int main()
             {"a", "", false, "non-empty pattern empty string"},
             {"", "a", false, "empty pattern non-empty string"},
 
+            {"a{0}", "a", false, "Invalid brace syntax (not supported)"},
+            {"(a|)", "", true, "empty branch matches empty"},
+            {"(a|)", "a", true, "empty branch still matches the branch"},
+            {"(x)?y", "y", true, "optional group skipped"},
+            {"(x)?y", "xy", true, "optional group taken"},
+            {"a?a?a?", "aa", true, "overlapping optionals"},
+            {"(a|ab)(c|bcd)", "abcd", true, "branch choice depends on the rest"},
+            {".*", "anything!", true, "dot star swallows everything"},
+            {"[^ ]+", "no_spaces", true, "negated space class"},
+            {"((a|b)*c)*", "abcc", true, "group nested two deep with quantifiers"},
+            {"[0-9][0-9][0-9]", "123", true, "three digit classes in a row"},
+
         };
 
         int passed = 0;
