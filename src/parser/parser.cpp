@@ -47,7 +47,13 @@ std::shared_ptr<ASTNode> Parser::sub_exp() {
     if (peek() == TokenType::T_PIPE) {
         eat();
 
-        auto t    = term();
+        std::shared_ptr<ASTNode> t;
+        if (pos_ >= len_ || peek() == TokenType::T_RIGHT_PARENTHESES) {
+            t = std::make_shared<EpsilonNode>();
+        } else {
+            t = term();
+        }
+
         auto rest = sub_exp();
 
         if (!rest) return t;
