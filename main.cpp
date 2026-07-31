@@ -141,7 +141,7 @@ int main()
             {"[-a]", "-", true, "hyphen at start of class"},
             {"[a-]", "-", true, "hyphen at end of class"},
             {"[a-z-]", "-", true, "hyphen after range"},
-            {"[--0]", "-", true, "hyphen range "},
+            {"[--0]", "-", true, "hyphen range"},
 
             {"^a", "a", true, "anchor start single match"},
             {"^a", "ba", false, "anchor start no-match if not first"},
@@ -158,8 +158,8 @@ int main()
             {"^hello$", "hello", true, "both anchors complete match"},
             {"^.$", "x", true, "wildcard between anchors"},
             {"^.$", "ab", false, "wildcard between anchors length >1"},
-            {"^[a-z]+$", "hello", true, "andhor character"},
-            {"^[a-z]+$", "hello123", false, "andhor character with numbers"},
+            {"^[a-z]+$", "hello", true, "anchored char class"},
+            {"^[a-z]+$", "hello123", false, "anchored char class rejects digits"},
 
             {"`*", "*", true, "escape asterisk"},
             {"`*", "aaa", false, "escape asterisk no-match"},
@@ -170,7 +170,7 @@ int main()
             {"``", "`", true, "escape backtick"},
             {"`*`*", "**", true, "2 escape asterisks"},
 
-            {"a\b", "a\b", true, "backslash treated as literal"},
+            {"a\\b", "a\\b", true, "backslash is a plain literal here"},
 
             {"a*b*", "aaabbb", true, "multiple quantifiers both present"},
             {"(a*b)*", "ababab", true, "group with combined pattern"},
@@ -207,6 +207,11 @@ int main()
             {"[^ ]+", "no_spaces", true, "negated space class"},
             {"((a|b)*c)*", "abcc", true, "group nested two deep with quantifiers"},
             {"[0-9][0-9][0-9]", "123", true, "three digit classes in a row"},
+
+            {"[a-z]x", "x", false, "class cannot be skipped"},
+            {"[^a]b", "b", false, "negated class cannot be skipped"},
+            {"a[0-9]b", "ab", false, "class in the middle still consumes"},
+            {"[a-z]+", "", false, "class with plus needs at least one char"},
 
         };
 

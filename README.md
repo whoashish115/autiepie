@@ -279,7 +279,7 @@ r.search("ab c");             // false
 
 ## Test Coverage
 
-`main.cpp` runs a table of **179 cases** and prints pattern, text, expected, actual and a
+`main.cpp` runs a table of **183 cases** and prints pattern, text, expected, actual and a
 pass/fail column for each one. It covers literals, the three quantifiers, alternation, character
 classes and ranges, negated classes, the wildcard, both anchors, grouping and nesting, escapes,
 empty patterns and substring search.

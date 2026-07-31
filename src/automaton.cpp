@@ -34,7 +34,8 @@ static void expand(std::set<NFAState*>& states, bool at_start, bool at_end) {
     while (!statelist.empty()) {
         NFAState* s = statelist.back();
         statelist.pop_back();
-        if (s->symbol == 0 && !s->is_start_anchor && !s->is_end_anchor) {
+        if (s->symbol == 0 && !s->is_char_class &&
+            !s->is_start_anchor && !s->is_end_anchor) {
             if (s->next1 && states.find(s->next1) == states.end()) {
                 states.insert(s->next1);
                 statelist.push_back(s->next1);
@@ -120,6 +121,7 @@ NFAFragment NFA::build_from_ast(const std::shared_ptr<ASTNode>& node) {
         case NodeType::CHARCLASS: {
             auto cc = std::static_pointer_cast<CharClassNode>(node);
             NFAState* s = make_state(0);
+            s->is_char_class = true;
             s->char_set = cc->chars;
             s->is_negated_class = cc->negated;
             return {s, {&s->next1}};
@@ -171,7 +173,7 @@ bool NFA::match(const std::string& text) {
             if (state->is_end_anchor) continue;
             bool matched = false;
             if (state->symbol == WILDCARD_SYMBOL) matched = true;
-            else if (!state->char_set.empty()) {
+            else if (state->is_char_class) {
                 if (state->is_negated_class)
                     matched = (state->char_set.find(c) == state->char_set.end());
                 else
@@ -202,7 +204,7 @@ bool NFA::search(const std::string& text) {
             if (state->is_end_anchor) continue;
             bool matched = false;
             if (state->symbol == WILDCARD_SYMBOL) matched = true;
-            else if (!state->char_set.empty()) {
+            else if (state->is_char_class) {
                 if (state->is_negated_class)
                     matched = (state->char_set.find(c) == state->char_set.end());
                 else
